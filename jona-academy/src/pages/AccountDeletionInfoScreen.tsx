@@ -29,7 +29,7 @@ export default function AccountDeletionInfoScreen() {
         <div style={{ background: 'var(--bg-primary)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border)', padding: '20px', boxShadow: 'var(--shadow-card)', marginBottom: 16 }}>
           <h3 style={{ fontSize: 15, marginBottom: 10, color: 'var(--text-primary)' }}>Opsioni 2 — Me Email (pa nevojë për app-in)</h3>
           <p style={{ fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.7, marginBottom: 10 }}>
-            Nëse s'ke më qasje te aplikacioni ose preferon ta bësh kërkesën me email, na shkruaj në <strong>privacy@jonacademy.com</strong> nga adresa email e llogarisë tënde, me subjekt "Fshirje Llogarie". Do ta procesojmë kërkesën brenda 30 ditëve.
+            Nëse s'ke më qasje te aplikacioni ose preferon ta bësh kërkesën me email, na shkruaj në <strong>fatjonacici@yahoo.com</strong> nga adresa email e llogarisë tënde, me subjekt "Fshirje Llogarie". Do ta procesojmë kërkesën brenda 30 ditëve.
           </p>
         </div>
 

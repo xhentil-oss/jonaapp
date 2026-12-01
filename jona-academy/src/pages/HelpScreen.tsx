@@ -44,7 +44,8 @@ const kontaktet = [
       </svg>
     ),
     titulli: 'Email',
-    vlera: 'support@jonakademy.al',
+    vlera: 'fatjonacici@yahoo.com',
+    link: 'mailto:fatjonacici@yahoo.com',
     ngjyra: 'rgba(122,79,45,0.1)',
     ngjyraIkones: 'var(--primary)',
   },
@@ -55,7 +56,8 @@ const kontaktet = [
       </svg>
     ),
     titulli: 'WhatsApp',
-    vlera: '+355 69 000 0000',
+    vlera: '+355 68 381 7117',
+    link: 'https://wa.me/355683817117',
     ngjyra: 'rgba(16,185,129,0.1)',
     ngjyraIkones: '#10B981',
   },
@@ -160,12 +162,15 @@ export default function HelpScreen() {
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {kontaktet.map((k, i) => (
-            <div
+            <a
               key={i}
+              href={k.link}
+              target="_blank"
+              rel="noopener noreferrer"
               style={{
                 background: 'var(--bg-primary)', borderRadius: 'var(--radius-lg)',
                 border: '1px solid var(--border)', padding: '14px 18px',
-                display: 'flex', alignItems: 'center', gap: 14,
+                display: 'flex', alignItems: 'center', gap: 14, textDecoration: 'none',
               }}
             >
               <div style={{
@@ -181,7 +186,7 @@ export default function HelpScreen() {
                 <p style={{ fontSize: 13, color: 'var(--text-muted)', margin: 0 }}>{k.vlera}</p>
               </div>
               <ChevronRightIcon size={16} color="var(--text-muted)" />
-            </div>
+            </a>
           ))}
         </div>
 

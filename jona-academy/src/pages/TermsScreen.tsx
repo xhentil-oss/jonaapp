@@ -71,7 +71,7 @@ const seksionet = [
       },
       {
         nentitulli: '10. Na Kontaktoni',
-        teksti: 'Për çdo pyetje rreth kësaj politike ose të dhënave tuaja, na shkruani në privacy@jonacademy.com.',
+        teksti: 'Për çdo pyetje rreth kësaj politike ose të dhënave tuaja, na shkruani në fatjonacici@yahoo.com ose në WhatsApp +355 68 381 7117.',
       },
     ],
   },
@@ -217,7 +217,7 @@ export default function TermsScreen() {
           </div>
           <div>
             <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', margin: '0 0 2px' }}>Pyetje rreth kushteve?</p>
-            <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: 0 }}>{tabAktiv === 'privatesia' ? 'privacy@jonacademy.com' : 'legal@jonacademy.com'}</p>
+            <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: 0 }}>fatjonacici@yahoo.com</p>
           </div>
         </div>
 

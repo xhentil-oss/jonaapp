@@ -20,7 +20,7 @@ export default function BottomNav() {
       background: 'rgba(255,255,255,0.97)', backdropFilter: 'blur(20px)',
       borderTop: '1px solid var(--border)', boxShadow: '0 -4px 20px rgba(28,23,20,0.08)',
       display: 'flex', alignItems: 'center', justifyContent: 'space-around',
-      zIndex: 100, padding: '0 4px',
+      zIndex: 100, padding: '0 4px env(safe-area-inset-bottom)',
     }}>
       {tabs.map(tab => {
         const active = location.pathname === tab.path

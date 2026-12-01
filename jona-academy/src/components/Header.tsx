@@ -21,7 +21,7 @@ export default function Header({ title, showBack = false, transparent = false, r
       borderBottom: transparent ? 'none' : '1px solid var(--border)',
       boxShadow: transparent ? 'none' : '0 1px 8px rgba(28,23,20,0.06)',
       position: 'sticky',
-      top: 0,
+      top: 'env(safe-area-inset-top)',
       zIndex: 50,
       backdropFilter: 'blur(10px)',
     }}>

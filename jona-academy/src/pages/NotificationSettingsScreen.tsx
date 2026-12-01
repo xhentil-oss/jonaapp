@@ -71,7 +71,7 @@ export default function NotificationSettingsScreen() {
       <div style={{
         background: 'var(--bg-primary)', borderBottom: '1px solid var(--border)',
         padding: '16px 20px', display: 'flex', alignItems: 'center', gap: 12,
-        position: 'sticky', top: 0, zIndex: 10,
+        position: 'sticky', top: 'env(safe-area-inset-top)', zIndex: 10,
       }}>
         <button
           onClick={() => navigate('/profile')}

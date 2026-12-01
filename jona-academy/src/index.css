@@ -30,7 +30,7 @@
   --radius-lg: 16px;
   --radius-xl: 24px;
   --radius-full: 9999px;
-  --nav-height: 70px;
+  --nav-height: calc(70px + env(safe-area-inset-bottom));
 }
 
 html, body {
@@ -55,6 +55,22 @@ html, body {
   background: var(--bg-primary);
   position: relative;
   box-shadow: 0 0 40px rgba(28,23,20,0.15);
+  /* iPhone: përmbajtja fillon poshtë orës/baterisë */
+  padding-top: env(safe-area-inset-top);
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+/* Brezi i shiritit të statusit mbetet i bardhë kur bën scroll */
+.app-shell::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: env(safe-area-inset-top);
+  background: var(--bg-primary);
+  z-index: 1000;
 }
 
 /* Scrollbar */

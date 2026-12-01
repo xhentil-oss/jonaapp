@@ -178,7 +178,7 @@ export default function CourseDetailScreen() {
       </div>
 
       {/* Bottom CTA */}
-      <div style={{ position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 430, padding: '16px 20px', background: 'rgba(255,255,255,0.97)', backdropFilter: 'blur(20px)', boxShadow: '0 -4px 20px rgba(28,23,20,0.08)', borderTop: '1px solid var(--border)' }}>
+      <div style={{ position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 430, padding: '16px 20px calc(16px + env(safe-area-inset-bottom))', background: 'rgba(255,255,255,0.97)', backdropFilter: 'blur(20px)', boxShadow: '0 -4px 20px rgba(28,23,20,0.08)', borderTop: '1px solid var(--border)' }}>
         {hasAccess ? (
           <button className="btn btn-primary btn-full" onClick={() => {
             const firstLesson = sections[0]?.lessons?.[0]

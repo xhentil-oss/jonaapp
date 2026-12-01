@@ -16,7 +16,12 @@ app.set('trust proxy', 'loopback');
 const uploadsDir = path.join(__dirname, 'uploads');
 if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir);
 
-const allowedOrigins = (process.env.ALLOWED_ORIGINS || '').split(',').map(o => o.trim()).filter(Boolean);
+// Origjinat e aplikacionit mobil (Capacitor): iOS = capacitor://localhost, Android = https://localhost
+const capacitorOrigins = ['capacitor://localhost', 'https://localhost', 'http://localhost'];
+const allowedOrigins = [
+  ...capacitorOrigins,
+  ...(process.env.ALLOWED_ORIGINS || '').split(',').map(o => o.trim()).filter(Boolean),
+];
 
 app.use(cors({
   origin: (origin, callback) => {

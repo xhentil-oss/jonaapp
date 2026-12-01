@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import { purchasesEnabled } from '../utils/platform'
 import { useState, useEffect } from 'react'
 import BottomNav from '../components/BottomNav'
 import {
@@ -9,7 +10,7 @@ import {
 import { useAuth } from '../context/AuthContext'
 import { fetchCertificates, type ApiCertificate } from '../services/api'
 
-const menuItems = [
+const allMenuItems = [
   { Icon: BookOpenIcon,   label: 'Kurset e Mia',         path: '/my-courses', countKey: 'courses'      },
   { Icon: AwardIcon,      label: 'Certifikatat',          path: '/certificates', countKey: 'certs'      },
   { Icon: CreditCardIcon, label: 'Abonimi',               path: '/paywall'                              },
@@ -17,6 +18,7 @@ const menuItems = [
   { Icon: HelpCircleIcon, label: 'Ndihma & Mbështetja',   path: '/help'                                 },
   { Icon: FileTextIcon,   label: 'Kushtet & Privatësia',  path: '/terms'                                },
 ]
+const menuItems = allMenuItems.filter(m => purchasesEnabled || m.path !== '/paywall')
 
 export default function ProfileScreen() {
   const navigate = useNavigate()
@@ -67,7 +69,7 @@ export default function ProfileScreen() {
       </div>
 
       {/* Plan banner */}
-      <div style={{ padding: '16px 20px' }}>
+      {purchasesEnabled && <div style={{ padding: '16px 20px' }}>
         <div style={{ background: 'rgba(122,79,45,0.07)', border: '1px solid rgba(122,79,45,0.2)', borderRadius: 'var(--radius-lg)', padding: '14px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div>
             <p style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 2 }}>{subscription ? subscription.plan_name : 'Pa Abonim'}</p>
@@ -77,7 +79,7 @@ export default function ProfileScreen() {
           </div>
           <button className="btn btn-primary btn-sm" onClick={() => navigate('/paywall')}>{subscription ? 'Menaxho' : 'Abonohu'}</button>
         </div>
-      </div>
+      </div>}
 
       {/* Menu */}
       <div style={{ padding: '0 20px' }}>

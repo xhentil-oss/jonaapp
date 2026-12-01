@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import { purchasesEnabled } from '../utils/platform'
 import Header from '../components/Header'
 import {
   UserIcon, LockIcon, MailIcon,
@@ -57,9 +58,11 @@ export default function SettingsScreen() {
           <Rreshti Icon={MailIcon} label="Ndrysho Email-in" onPress={() => navigate('/edit-email')} accent last />
         </Seksioni>
 
-        <Seksioni titulli="Abonimi">
-          <Rreshti Icon={CreditCardIcon} label="Menaxho Abonimin" onPress={() => navigate('/paywall')} last />
-        </Seksioni>
+        {purchasesEnabled && (
+          <Seksioni titulli="Abonimi">
+            <Rreshti Icon={CreditCardIcon} label="Menaxho Abonimin" onPress={() => navigate('/paywall')} last />
+          </Seksioni>
+        )}
 
         <Seksioni titulli="Zona e Rrezikut">
           <Rreshti Icon={TrashIcon} label="Fshi Llogarinë" onPress={() => navigate('/delete-account')} danger last />

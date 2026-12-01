@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { purchasesEnabled } from '../utils/platform'
 import { useParams, useNavigate } from 'react-router-dom'
 import { LockIcon, LayersIcon, ClockIcon, TrendingUpIcon, ChevronLeftIcon } from '../components/Icons'
 import { useAuth } from '../context/AuthContext'
@@ -148,7 +149,7 @@ export default function CourseDetailScreen() {
                     return (
                       <button
                         key={lesson.id}
-                        onClick={() => canAccess ? navigate(`/lesson/${lesson.id}`) : navigate(`/paywall?courseId=${course.id}`)}
+                        onClick={() => canAccess ? navigate(`/lesson/${lesson.id}`) : purchasesEnabled && navigate(`/paywall?courseId=${course.id}`)}
                         style={{ width: '100%', padding: '12px 16px', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12, borderBottom: '1px solid var(--border)' }}
                       >
                         <div style={{ width: 32, height: 32, borderRadius: '50%', flexShrink: 0, background: canAccess ? 'rgba(74,155,111,0.12)' : 'var(--bg-secondary)', display: 'flex', alignItems: 'center', justifyContent: 'center', border: `1px solid ${canAccess ? 'var(--secondary)' : 'var(--border)'}` }}>
@@ -188,12 +189,18 @@ export default function CourseDetailScreen() {
           </button>
         ) : (
           <>
-            <div style={{ display: 'flex', gap: 10, marginBottom: 8 }}>
-              <button className="btn btn-outline btn-full" onClick={() => navigate(`/paywall?courseId=${course.id}`)}>Abonohu</button>
-              <button className="btn btn-primary btn-full" style={{ padding: '16px' }} onClick={() => navigate(`/checkout/${course.id}`)}>
-                Blej {course.price}
-              </button>
-            </div>
+            {purchasesEnabled ? (
+              <div style={{ display: 'flex', gap: 10, marginBottom: 8 }}>
+                <button className="btn btn-outline btn-full" onClick={() => navigate(`/paywall?courseId=${course.id}`)}>Abonohu</button>
+                <button className="btn btn-primary btn-full" style={{ padding: '16px' }} onClick={() => navigate(`/checkout/${course.id}`)}>
+                  Blej {course.price}
+                </button>
+              </div>
+            ) : (
+              <p style={{ fontSize: 13, color: 'var(--text-muted)', textAlign: 'center', margin: '0 0 8px' }}>
+                Ky kurs nuk është ende i aktivizuar në llogarinë tënde.
+              </p>
+            )}
             {sections[0]?.lessons?.[0]?.is_free && (
               <button className="btn btn-secondary btn-full" style={{ fontSize: 13 }} onClick={() => navigate(`/lesson/${sections[0].lessons[0].id}`)}>
                 ▶ Shiko mësimin e parë falas

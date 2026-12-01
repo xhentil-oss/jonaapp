@@ -1,8 +1,9 @@
 import { useState } from 'react'
+import { purchasesEnabled } from '../utils/platform'
 import { useNavigate } from 'react-router-dom'
 import { ChevronLeftIcon, ChevronRightIcon } from '../components/Icons'
 
-const pyetjet = [
+const tePyetjet = [
   {
     id: 1,
     pyetja: 'Si mund të blej një kurs?',
@@ -34,6 +35,8 @@ const pyetjet = [
     pergjigjja: 'Kontrollo lidhjen me internetin. Nëse problemi vazhdon, provo të rifrezkosh faqen ose kontakto mbështetjen tonë.',
   },
 ]
+
+const pyetjet = tePyetjet.filter(p => purchasesEnabled || (p.id !== 1 && p.id !== 2))
 
 const kontaktet = [
   {

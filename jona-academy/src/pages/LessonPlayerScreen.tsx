@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { purchasesEnabled } from '../utils/platform'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { fetchLesson, fetchCourse, postLessonProgress, type ApiLessonDetail, type ApiCourse } from '../services/api'
@@ -29,7 +30,7 @@ export default function LessonPlayerScreen() {
         const c = await fetchCourse(l.course_id).catch(() => null)
         setCourse(c)
         if (!hasLessonAccess({ isFree: l.is_free }, l.course_id)) {
-          navigate(`/paywall?courseId=${l.course_id}`)
+          navigate(purchasesEnabled ? `/paywall?courseId=${l.course_id}` : `/course/${l.course_id}`, { replace: true })
         }
       })
       .catch(() => navigate('/home'))

@@ -28,6 +28,7 @@ import HelpScreen from './pages/HelpScreen'
 import TermsScreen from './pages/TermsScreen'
 import VideoQualityScreen from './pages/VideoQualityScreen'
 import DownloadsScreen from './pages/DownloadsScreen'
+import { purchasesEnabled } from './utils/platform'
 
 export default function App() {
   return (
@@ -44,13 +45,13 @@ export default function App() {
           <Route path="/categories" element={<CategoriesScreen />} />
           <Route path="/courses" element={<CourseListScreen />} />
           <Route path="/course/:id" element={<CourseDetailScreen />} />
-          <Route path="/paywall" element={<PaywallScreen />} />
+          <Route path="/paywall" element={purchasesEnabled ? <PaywallScreen /> : <Navigate to="/home" replace />} />
           <Route path="/lesson/:id" element={<LessonPlayerScreen />} />
           <Route path="/my-courses" element={<MyCoursesScreen />} />
           <Route path="/certificates" element={<CertificatesScreen />} />
           <Route path="/profile" element={<ProfileScreen />} />
           <Route path="/settings" element={<SettingsScreen />} />
-          <Route path="/checkout/:id" element={<CheckoutScreen />} />
+          <Route path="/checkout/:id" element={purchasesEnabled ? <CheckoutScreen /> : <Navigate to="/home" replace />} />
           <Route path="/edit-profile" element={<EditProfileScreen />} />
           <Route path="/edit-password" element={<EditPasswordScreen />} />
           <Route path="/edit-email" element={<EditEmailScreen />} />

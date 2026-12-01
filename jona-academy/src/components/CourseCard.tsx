@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import { purchasesEnabled } from '../utils/platform'
 import { ClockIcon, LayersIcon, LockIcon } from './Icons'
 
 interface CourseCardProps {
@@ -150,7 +151,7 @@ export default function CourseCard({ id, title, instructor, category, duration, 
         </div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <span style={{ fontSize: 15, fontWeight: 700, color: isFree ? 'var(--secondary)' : 'var(--primary)' }}>
-            {isFree ? 'Falas' : price}
+            {isFree ? 'Falas' : purchasesEnabled ? price : ''}
           </span>
           <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, color: 'var(--text-muted)' }}>
             <LayersIcon size={iconSize} color={iconColor} strokeWidth={2} />

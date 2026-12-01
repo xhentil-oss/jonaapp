@@ -56,5 +56,4 @@ workflows:
           failure: true
       app_store_connect:
         auth: integration
-        integration: jona_academy_asc
         submit_to_testflight: true

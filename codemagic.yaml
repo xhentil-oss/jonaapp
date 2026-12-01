@@ -7,10 +7,11 @@ workflows:
     integrations:
       app_store_connect: jona_academy_asc # emri i integrimit që krijon te Codemagic → Team settings → Integrations → App Store Connect
     environment:
-      groups:
-        - ios_signing # shto këtu (te Codemagic → Environment variables) çelësat e signing-ut
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.jonaacademy.app
       vars:
-        XCODE_WORKSPACE: "ios/App/App.xcworkspace"
+        XCODE_PROJECT: "ios/App/App.xcodeproj" # Capacitor 8 përdor SPM, s'ka .xcworkspace
         XCODE_SCHEME: "App"
         BUNDLE_ID: "com.jonaacademy.app"
       xcode: latest
@@ -34,14 +35,14 @@ workflows:
       - name: Set up code signing
         script: |
           xcode-project use-profiles
-      - name: Increment build number
+      - name: Set build number
         script: |
-          cd ios/App
-          agvtool new-version -all $(($(app-store-connect get-latest-app-store-build-number "$BUNDLE_ID") + 1))
+          # $BUILD_NUMBER rritet automatikisht nga Codemagic me çdo build
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" ios/App/App/Info.plist
       - name: Build ipa for distribution
         script: |
           xcode-project build-ipa \
-            --workspace "$XCODE_WORKSPACE" \
+            --project "$XCODE_PROJECT" \
             --scheme "$XCODE_SCHEME"
     artifacts:
       - build/ios/ipa/*.ipa

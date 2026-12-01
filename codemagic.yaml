@@ -56,4 +56,4 @@ workflows:
           failure: true
       app_store_connect:
         auth: integration
-        submit_to_testflight: true
+        submit_to_testflight: false # build-i ngarkohet në App Store Connect; testuesit e brendshëm nuk kërkojnë review

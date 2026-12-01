@@ -15,7 +15,7 @@ workflows:
         XCODE_SCHEME: "App"
         BUNDLE_ID: "com.jonaacademy.app"
       xcode: latest
-      node: latest
+      node: 22
     triggering:
       events:
         - push

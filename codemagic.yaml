@@ -5,7 +5,7 @@ workflows:
     instance_type: mac_mini_m2
     working_directory: jona-academy
     integrations:
-      app_store_connect: jona_academy_asc # emri i integrimit që krijon te Codemagic → Team settings → Integrations → App Store Connect
+      app_store_connect: "Codemagic Jona" # emri i çelësit te Codemagic → Settings → Integrations → Developer Portal
     environment:
       ios_signing:
         distribution_type: app_store

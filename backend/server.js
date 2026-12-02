@@ -9,6 +9,7 @@ const courseRoutes  = require('./routes/courses');
 const lessonRoutes  = require('./routes/lessons');
 const userRoutes    = require('./routes/user');
 const adminRoutes   = require('./routes/admin');
+const paymentRoutes = require('./routes/payments');
 
 const app = express();
 app.set('trust proxy', 'loopback');
@@ -29,6 +30,8 @@ app.use(cors({
     else callback(new Error('Not allowed by CORS'));
   },
 }));
+// Webhook-u i Stripe kërkon body-n e papërpunuar për verifikimin e nënshkrimit
+app.use('/api/payments/webhook', express.raw({ type: 'application/json' }));
 app.use(express.json());
 app.use('/uploads', express.static(uploadsDir));
 
@@ -37,6 +40,7 @@ app.use('/api/courses', courseRoutes);
 app.use('/api/lessons', lessonRoutes);
 app.use('/api/user',    userRoutes);
 app.use('/api/admin',   adminRoutes);
+app.use('/api/payments', paymentRoutes);
 
 app.get('/api/health', (req, res) => res.json({ status: 'ok', message: 'JonaAcademy API running' }));
 

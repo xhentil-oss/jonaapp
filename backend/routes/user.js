@@ -145,7 +145,8 @@ router.get('/subscription', auth, async (req, res) => {
   }
 });
 
-// POST /api/user/enrollments — regjistrim në kurs pas pagesës
+// POST /api/user/enrollments — regjistrim vetëm në kurse FALAS.
+// Kurset me pagesë jepen vetëm nga webhook-u i Stripe (routes/payments.js).
 router.post('/enrollments', auth, async (req, res) => {
   const { course_id } = req.body;
   if (!course_id) return res.status(400).json({ error: 'course_id është i detyrueshëm' });
@@ -153,39 +154,11 @@ router.post('/enrollments', auth, async (req, res) => {
   try {
     const [[course]] = await db.query('SELECT id, price FROM courses WHERE id = ?', [course_id]);
     if (!course) return res.status(404).json({ error: 'Kursi nuk u gjet' });
+    if (Number(course.price) > 0) return res.status(402).json({ error: 'Ky kurs kërkon pagesë' });
 
     await db.query(
       'INSERT INTO enrollments (user_id, course_id) VALUES (?, ?) ON DUPLICATE KEY UPDATE id = id',
       [req.user.id, course_id]
-    );
-    await db.query(
-      'INSERT INTO payments (user_id, course_id, amount, status) VALUES (?, ?, ?, ?)',
-      [req.user.id, course_id, course.price, 'i_suksesshem']
-    );
-
-    res.status(201).json({ success: true });
-  } catch (err) {
-    res.status(500).json({ error: 'Gabim serveri' });
-  }
-});
-
-// POST /api/user/subscriptions — abonim pas pagesës
-router.post('/subscriptions', auth, async (req, res) => {
-  const { plan_id } = req.body;
-  if (!plan_id) return res.status(400).json({ error: 'plan_id është i detyrueshëm' });
-
-  try {
-    const [[plan]] = await db.query('SELECT * FROM subscription_plans WHERE id = ?', [plan_id]);
-    if (!plan) return res.status(404).json({ error: 'Plani nuk u gjet' });
-
-    const renewInterval = plan.billing_cycle === 'yearly' ? 'INTERVAL 1 YEAR' : 'INTERVAL 1 MONTH';
-    const [result] = await db.query(
-      `INSERT INTO subscriptions (user_id, plan_id, status, renews_at) VALUES (?, ?, 'aktiv', DATE_ADD(NOW(), ${renewInterval}))`,
-      [req.user.id, plan_id]
-    );
-    await db.query(
-      'INSERT INTO payments (user_id, subscription_id, amount, status) VALUES (?, ?, ?, ?)',
-      [req.user.id, result.insertId, plan.price, 'i_suksesshem']
     );
 
     res.status(201).json({ success: true });

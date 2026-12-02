@@ -1,6 +1,4 @@
-import { Capacitor } from '@capacitor/core'
-
-// Në aplikacionin iOS nuk shfaqim çmime dhe blerje (rregulli 3.1.1 i App Store):
-// kurset digjitale aty mund të shiten vetëm me In-App Purchase.
-// Përdoruesit kanë akses te kurset që kanë blerë tashmë në web.
-export const purchasesEnabled = Capacitor.getPlatform() !== 'ios'
+// Pagesat (Stripe) janë aktive në të gjitha platformat.
+// Për t'i fshehur përsëri në iOS: export const purchasesEnabled = Capacitor.getPlatform() !== 'ios'
+// (me `import { Capacitor } from '@capacitor/core'`).
+export const purchasesEnabled = true

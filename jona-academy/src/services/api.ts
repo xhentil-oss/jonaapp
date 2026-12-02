@@ -112,12 +112,9 @@ export async function fetchSubscription(): Promise<ApiSubscription | null> {
   return authedFetch('/api/user/subscription')
 }
 
-export async function purchaseCourse(courseId: number): Promise<void> {
-  await authedFetch('/api/user/enrollments', { method: 'POST', body: JSON.stringify({ course_id: courseId }) })
-}
-
-export async function purchaseSubscription(planId: number): Promise<void> {
-  await authedFetch('/api/user/subscriptions', { method: 'POST', body: JSON.stringify({ plan_id: planId }) })
+// Krijon një seancë Stripe Checkout; aksesi jepet nga serveri pasi Stripe konfirmon pagesën
+export async function createCheckoutSession(item: { course_id: number } | { plan_id: number }): Promise<{ url: string }> {
+  return authedFetch('/api/payments/checkout-session', { method: 'POST', body: JSON.stringify(item) })
 }
 
 export interface ApiLessonDetail {

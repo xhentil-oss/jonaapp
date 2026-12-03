@@ -25,7 +25,7 @@ export default function Layout() {
     <div style={{ display: 'flex', minHeight: '100vh' }}>
       <aside style={{ width: 'var(--sidebar-width)', background: 'var(--bg-sidebar)', flexShrink: 0, display: 'flex', flexDirection: 'column', padding: '20px 0' }}>
         <div style={{ padding: '0 20px 24px', display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div style={{ width: 34, height: 34, borderRadius: 9, background: 'linear-gradient(135deg, var(--primary), var(--primary-light))', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 800, fontSize: 15 }}>JA</div>
+          <img src="/favicon.png" alt="Jona Academy" style={{ width: 34, height: 34, borderRadius: 9, flexShrink: 0 }} />
           <div>
             <p style={{ color: 'white', fontWeight: 700, fontSize: 14 }}>Jona Academy</p>
             <p style={{ color: 'var(--text-on-dark)', fontSize: 11 }}>Admin</p>

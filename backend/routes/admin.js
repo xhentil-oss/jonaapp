@@ -279,7 +279,10 @@ router.post('/courses/:id/sections', async (req, res) => {
 router.put('/sections/:id', async (req, res) => {
   const { title, order_index } = req.body;
   try {
-    await db.query('UPDATE course_sections SET title = ?, order_index = ? WHERE id = ?', [title, order_index, req.params.id]);
+    await db.query(
+      'UPDATE course_sections SET title = COALESCE(?, title), order_index = COALESCE(?, order_index) WHERE id = ?',
+      [title ?? null, order_index ?? null, req.params.id]
+    );
     res.json({ success: true });
   } catch (err) {
     res.status(500).json({ error: 'Gabim serveri' });
@@ -525,7 +528,10 @@ const upload = multer({
 
 router.post('/upload', upload.single('image'), (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'Nuk u ngarkua asnjë skedar' });
-  res.status(201).json({ url: `${req.protocol}://${req.get('host')}/uploads/${req.file.filename}` });
+  // Gjithmonë https në prodhim: aplikacioni iOS bllokon imazhet http (ATS)
+  const host = req.get('host');
+  const proto = /^(localhost|127\.0\.0\.1)(:|$)/.test(host) ? req.protocol : 'https';
+  res.status(201).json({ url: `${proto}://${host}/uploads/${req.file.filename}` });
 });
 
 module.exports = router;

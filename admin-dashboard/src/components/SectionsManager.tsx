@@ -12,6 +12,12 @@ function fmtDuration(totalSeconds: number) {
   return `${m}:${String(s).padStart(2, '0')}`
 }
 
+// Renditja duhet të jetë unike brenda kursit/seksionit (çelës unik në DB):
+// pas një fshirjeje, length + 1 mund të përplaset me një rresht ekzistues.
+function nextOrder(items: { order_index: number }[]) {
+  return items.reduce((max, i) => Math.max(max, i.order_index), 0) + 1
+}
+
 interface LessonFormState {
   sectionId: number
   lesson: AdminLesson | null
@@ -25,7 +31,7 @@ interface LessonFormState {
 export default function SectionsManager({ courseId, sections, onRefresh }: { courseId: number; sections: AdminSection[]; onRefresh: () => void }) {
   const [newSectionTitle, setNewSectionTitle] = useState('')
   const [addingSection, setAddingSection] = useState(false)
-  const [editingSection, setEditingSection] = useState<{ id: number; title: string } | null>(null)
+  const [editingSection, setEditingSection] = useState<{ id: number; title: string; order_index: number } | null>(null)
   const [sectionToDelete, setSectionToDelete] = useState<AdminSection | null>(null)
   const [lessonToDelete, setLessonToDelete] = useState<AdminLesson | null>(null)
   const [lessonForm, setLessonForm] = useState<LessonFormState | null>(null)
@@ -36,7 +42,7 @@ export default function SectionsManager({ courseId, sections, onRefresh }: { cou
     if (!newSectionTitle.trim()) return
     setBusy(true)
     try {
-      await createSection(courseId, { title: newSectionTitle.trim(), order_index: sections.length + 1 })
+      await createSection(courseId, { title: newSectionTitle.trim(), order_index: nextOrder(sections) })
       setNewSectionTitle('')
       setAddingSection(false)
       onRefresh()
@@ -51,7 +57,7 @@ export default function SectionsManager({ courseId, sections, onRefresh }: { cou
     if (!editingSection) return
     setBusy(true)
     try {
-      await updateSection(editingSection.id, { title: editingSection.title })
+      await updateSection(editingSection.id, { title: editingSection.title, order_index: editingSection.order_index })
       setEditingSection(null)
       onRefresh()
     } catch (e) {
@@ -130,7 +136,7 @@ export default function SectionsManager({ courseId, sections, onRefresh }: { cou
               <div style={{ display: 'flex', gap: 8, flex: 1 }}>
                 <input
                   className="input-field" value={editingSection.title}
-                  onChange={e => setEditingSection({ id: section.id, title: e.target.value })}
+                  onChange={e => setEditingSection({ id: section.id, title: e.target.value, order_index: section.order_index })}
                   onKeyDown={e => e.key === 'Enter' && saveSectionTitle()}
                   autoFocus
                 />
@@ -139,11 +145,11 @@ export default function SectionsManager({ courseId, sections, onRefresh }: { cou
               </div>
             ) : (
               <>
-                <h4 style={{ fontSize: 15, cursor: 'pointer' }} onClick={() => setEditingSection({ id: section.id, title: section.title })}>
+                <h4 style={{ fontSize: 15, cursor: 'pointer' }} onClick={() => setEditingSection({ id: section.id, title: section.title, order_index: section.order_index })}>
                   {section.title} <span style={{ color: 'var(--text-muted)', fontWeight: 400, fontSize: 12 }}>({section.lessons.length} mësime)</span>
                 </h4>
                 <div style={{ display: 'flex', gap: 6 }}>
-                  <button className="btn btn-secondary btn-sm" onClick={() => openNewLesson(section.id, section.lessons.length + 1)}>+ Mësim</button>
+                  <button className="btn btn-secondary btn-sm" onClick={() => openNewLesson(section.id, nextOrder(section.lessons))}>+ Mësim</button>
                   <button className="btn btn-danger btn-sm" onClick={() => setSectionToDelete(section)}>Fshi Seksionin</button>
                 </div>
               </>

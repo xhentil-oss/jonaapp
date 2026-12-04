@@ -6,7 +6,9 @@ import { LockIcon, ChevronLeftIcon, EyeIcon, EyeOffIcon } from '../components/Ic
 
 export default function DeleteAccountScreen() {
   const navigate = useNavigate()
-  const { logout } = useAuth()
+  const { user, logout } = useAuth()
+  // Llogaritë me Google/Apple s'kanë fjalëkalim: konfirmojnë vetëm me kutinë.
+  const kaFjalekalim = user?.has_password !== false
 
   const [fjalekalim, setFjalekalim] = useState('')
   const [showPass, setShowPass] = useState(false)
@@ -15,11 +17,11 @@ export default function DeleteAccountScreen() {
   const [konfirmuar, setKonfirmuar] = useState(false)
 
   const fshi = async () => {
-    if (!fjalekalim) { setError('Shkruaj fjalëkalimin për të konfirmuar.'); return }
+    if (kaFjalekalim && !fjalekalim) { setError('Shkruaj fjalëkalimin për të konfirmuar.'); return }
     setLoading(true)
     setError('')
     try {
-      await deleteAccount(fjalekalim)
+      await deleteAccount(kaFjalekalim ? fjalekalim : undefined)
       logout()
       navigate('/login')
     } catch (e: any) {
@@ -51,6 +53,7 @@ export default function DeleteAccountScreen() {
           </p>
         </div>
 
+        {kaFjalekalim && (
         <div style={{ background: 'var(--bg-primary)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border)', padding: '20px', boxShadow: 'var(--shadow-card)', marginBottom: 16 }}>
           <div className="input-group" style={{ marginBottom: 0 }}>
             <label className="input-label">Konfirmo me Fjalëkalimin</label>
@@ -72,6 +75,7 @@ export default function DeleteAccountScreen() {
             </div>
           </div>
         </div>
+        )}
 
         <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, marginBottom: 20, cursor: 'pointer' }}>
           <input type="checkbox" checked={konfirmuar} onChange={e => setKonfirmuar(e.target.checked)} style={{ marginTop: 3 }} />

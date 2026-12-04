@@ -1,10 +1,14 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { updatePassword as updatePasswordApi } from '../services/api'
+import { useAuth } from '../context/AuthContext'
 import { LockIcon, ChevronLeftIcon, EyeIcon, EyeOffIcon } from '../components/Icons'
 
 export default function EditPasswordScreen() {
   const navigate = useNavigate()
+  const { user, refreshUser } = useAuth()
+  // Llogaritë me Google/Apple s'kanë fjalëkalim ende: e vendosin pa fjalëkalimin aktual.
+  const kaFjalekalim = user?.has_password !== false
 
   const [fjalekalimAktual, setFjalekalimAktual] = useState('')
   const [fjalekalimRi, setFjalekalimRi] = useState('')
@@ -16,7 +20,7 @@ export default function EditPasswordScreen() {
   const [success, setSuccess] = useState(false)
 
   const ndrysho = async () => {
-    if (!fjalekalimAktual) { setError('Shkruaj fjalëkalimin aktual.'); return }
+    if (kaFjalekalim && !fjalekalimAktual) { setError('Shkruaj fjalëkalimin aktual.'); return }
     if (fjalekalimRi.length < 6) { setError('Fjalëkalimi i ri duhet të ketë të paktën 6 karaktere.'); return }
     if (fjalekalimRi !== konfirmo) { setError('Fjalëkalimet e reja nuk përputhen.'); return }
     setLoading(true)
@@ -24,6 +28,7 @@ export default function EditPasswordScreen() {
     try {
       await updatePasswordApi(fjalekalimAktual, fjalekalimRi)
       setSuccess(true)
+      if (!kaFjalekalim) refreshUser().catch(() => {})
       setTimeout(() => navigate(-1), 1200)
     } catch (e: any) {
       setError(e?.message || 'Ndodhi një gabim. Provo sërish.')
@@ -51,6 +56,7 @@ export default function EditPasswordScreen() {
         <div style={{ background: 'var(--bg-primary)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border)', padding: '20px', boxShadow: 'var(--shadow-card)', marginBottom: 16 }}>
 
           {/* Fjalëkalimi aktual */}
+          {kaFjalekalim && (
           <div className="input-group">
             <label className="input-label">Fjalëkalimi Aktual</label>
             <div className="input-wrapper has-icon">
@@ -70,6 +76,7 @@ export default function EditPasswordScreen() {
               </button>
             </div>
           </div>
+          )}
 
           {/* Fjalëkalimi i ri */}
           <div className="input-group">

@@ -4,6 +4,8 @@ const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const rateLimit = require('express-rate-limit');
 const db = require('../config/db');
+const { OAuth2Client } = require('google-auth-library');
+const jwksClient = require('jwks-rsa');
 const { sendPasswordResetEmail } = require('../utils/mailer');
 
 const router = express.Router();
@@ -76,6 +78,8 @@ router.post('/login', loginLimiter, async (req, res) => {
       return res.status(401).json({ error: 'Email ose password gabim' });
 
     const user = rows[0];
+    if (!user.password_hash)
+      return res.status(401).json({ error: 'Kjo llogari hyn me Google ose Apple. Përdor butonin përkatës.' });
     const match = await bcrypt.compare(password, user.password_hash);
     if (!match)
       return res.status(401).json({ error: 'Email ose password gabim' });
@@ -146,6 +150,143 @@ router.post('/reset-password', async (req, res) => {
     res.json({ success: true });
   } catch (err) {
     console.error('reset-password failed:', err);
+    res.status(500).json({ error: 'Gabim serveri' });
+  }
+});
+
+// ── Hyrja me Google / Apple ───────────────────────────────────────────────────
+// Aplikacioni dërgon ID token-in e ofruesit; këtu verifikojmë nënshkrimin dhe
+// audience-in, pastaj gjejmë/lidhim/krijojmë llogarinë dhe kthejmë JWT-në tonë.
+
+const socialLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: rateLimitMessage,
+});
+
+const envList = (name, fallback = '') =>
+  (process.env[name] || fallback).split(',').map(s => s.trim()).filter(Boolean);
+
+const googleClient = new OAuth2Client();
+const appleJwks = jwksClient({ jwksUri: 'https://appleid.apple.com/auth/keys', cache: true, rateLimit: true });
+
+function sessionFor(user) {
+  const token = jwt.sign(
+    { id: user.id, email: user.email, full_name: user.full_name, role: user.role },
+    process.env.JWT_SECRET,
+    { expiresIn: user.role === 'admin' ? '24h' : '30d' }
+  );
+  return {
+    token,
+    user: { id: user.id, full_name: user.full_name, email: user.email, membership_type: user.membership_type, role: user.role, has_password: !!user.password_hash },
+  };
+}
+
+// column: 'google_id' | 'apple_id' (vlerë fikse, jo nga përdoruesi)
+async function findOrCreateSocialUser({ column, providerId, email, emailVerified, fullName }) {
+  const [[byProvider]] = await db.query(`SELECT * FROM users WHERE ${column} = ?`, [providerId]);
+  if (byProvider) return byProvider;
+
+  if (!email) {
+    const e = new Error('Ofruesi nuk dërgoi email. Provo sërish ose regjistrohu me email.');
+    e.status = 400;
+    throw e;
+  }
+  email = email.toLowerCase();
+
+  const [[byEmail]] = await db.query('SELECT * FROM users WHERE email = ?', [email]);
+  if (byEmail) {
+    // Lidhim llogarinë ekzistuese vetëm kur ofruesi garanton që email-i është i verifikuar.
+    if (!emailVerified) {
+      const e = new Error('Ky email ekziston tashmë. Hyr me email dhe fjalëkalim.');
+      e.status = 409;
+      throw e;
+    }
+    await db.query(`UPDATE users SET ${column} = ? WHERE id = ?`, [providerId, byEmail.id]);
+    return byEmail;
+  }
+
+  const name = (fullName || '').trim() || email.split('@')[0];
+  const [result] = await db.query(
+    `INSERT INTO users (full_name, email, password_hash, ${column}) VALUES (?, ?, NULL, ?)`,
+    [name, email, providerId]
+  );
+  const [[created]] = await db.query('SELECT * FROM users WHERE id = ?', [result.insertId]);
+  return created;
+}
+
+// POST /api/auth/google  { idToken }
+router.post('/google', socialLimiter, async (req, res) => {
+  const { idToken } = req.body;
+  if (!idToken) return res.status(400).json({ error: 'Mungon token-i i Google' });
+
+  const audience = envList('GOOGLE_CLIENT_IDS');
+  if (audience.length === 0) return res.status(503).json({ error: 'Hyrja me Google nuk është konfiguruar ende' });
+
+  let payload;
+  try {
+    const ticket = await googleClient.verifyIdToken({ idToken, audience });
+    payload = ticket.getPayload();
+  } catch (err) {
+    console.error('google token verify failed:', err.message);
+    return res.status(401).json({ error: 'Hyrja me Google dështoi. Provo sërish.' });
+  }
+
+  try {
+    const user = await findOrCreateSocialUser({
+      column: 'google_id',
+      providerId: payload.sub,
+      email: payload.email,
+      emailVerified: payload.email_verified === true,
+      fullName: payload.name,
+    });
+    res.json(sessionFor(user));
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ error: err.message });
+    console.error('google login failed:', err);
+    res.status(500).json({ error: 'Gabim serveri' });
+  }
+});
+
+function verifyAppleToken(idToken, audience) {
+  return new Promise((resolve, reject) => {
+    jwt.verify(
+      idToken,
+      (header, cb) => appleJwks.getSigningKey(header.kid, (err, key) => cb(err, key && key.getPublicKey())),
+      { algorithms: ['RS256'], issuer: 'https://appleid.apple.com', audience },
+      (err, decoded) => (err ? reject(err) : resolve(decoded))
+    );
+  });
+}
+
+// POST /api/auth/apple  { idToken, full_name? }
+// Apple e dërgon emrin vetëm herën e parë, ndaj aplikacioni e kalon si full_name.
+router.post('/apple', socialLimiter, async (req, res) => {
+  const { idToken, full_name } = req.body;
+  if (!idToken) return res.status(400).json({ error: 'Mungon token-i i Apple' });
+
+  let payload;
+  try {
+    payload = await verifyAppleToken(idToken, envList('APPLE_CLIENT_IDS', 'com.jonaacademy.app'));
+  } catch (err) {
+    console.error('apple token verify failed:', err.message);
+    return res.status(401).json({ error: 'Hyrja me Apple dështoi. Provo sërish.' });
+  }
+
+  try {
+    const user = await findOrCreateSocialUser({
+      column: 'apple_id',
+      providerId: payload.sub,
+      email: payload.email,
+      emailVerified: payload.email_verified === true || payload.email_verified === 'true',
+      fullName: typeof full_name === 'string' ? full_name.slice(0, 255) : '',
+    });
+    res.json(sessionFor(user));
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ error: err.message });
+    console.error('apple login failed:', err);
     res.status(500).json({ error: 'Gabim serveri' });
   }
 });

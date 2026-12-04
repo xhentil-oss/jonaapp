@@ -1,8 +1,9 @@
 import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from 'react'
 import {
-  getToken, setToken, loginUser, registerUser, fetchMe, fetchEnrollments, fetchSubscription,
+  getToken, setToken, loginUser, registerUser, loginWithGoogleToken, loginWithAppleToken, fetchMe, fetchEnrollments, fetchSubscription,
   type ApiUser, type ApiEnrollment, type ApiSubscription,
 } from '../services/api'
+import { googleIdToken, appleIdToken } from '../services/socialLogin'
 
 interface AuthContextType {
   user: ApiUser | null
@@ -10,6 +11,8 @@ interface AuthContextType {
   subscription: ApiSubscription | null
   loading: boolean
   login: (email: string, password: string) => Promise<void>
+  loginWithGoogle: () => Promise<void>
+  loginWithApple: () => Promise<void>
   register: (fullName: string, email: string, password: string) => Promise<void>
   logout: () => void
   refreshUser: () => Promise<void>
@@ -52,11 +55,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .finally(() => setLoading(false))
   }, [refreshEnrollments])
 
-  const login = async (email: string, password: string) => {
-    const { token, user: loggedInUser } = await loginUser(email, password)
+  const startSession = async ({ token, user: loggedInUser }: { token: string; user: ApiUser }) => {
     setToken(token)
     setUser(loggedInUser)
     await refreshEnrollments()
+  }
+
+  const login = async (email: string, password: string) => {
+    await startSession(await loginUser(email, password))
+  }
+
+  const loginWithGoogle = async () => {
+    const idToken = await googleIdToken()
+    await startSession(await loginWithGoogleToken(idToken))
+  }
+
+  const loginWithApple = async () => {
+    const { idToken, fullName } = await appleIdToken()
+    await startSession(await loginWithAppleToken(idToken, fullName))
   }
 
   const register = async (fullName: string, email: string, password: string) => {
@@ -90,7 +106,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return (
     <AuthContext.Provider value={{
       user, enrollments, subscription, loading,
-      login, register, logout, refreshUser, refreshEnrollments,
+      login, loginWithGoogle, loginWithApple, register, logout, refreshUser, refreshEnrollments,
       hasSubscription, hasCourseAccess, hasLessonAccess,
     }}>
       {!loading && children}

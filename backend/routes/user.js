@@ -9,26 +9,30 @@ const router = express.Router();
 router.get('/me', auth, async (req, res) => {
   try {
     const [[user]] = await db.query(
-      'SELECT id, full_name, email, avatar_url, membership_type, role, created_at FROM users WHERE id = ?',
+      'SELECT id, full_name, email, avatar_url, membership_type, role, created_at, password_hash IS NOT NULL AS has_password FROM users WHERE id = ?',
       [req.user.id]
     );
+    if (user) user.has_password = !!user.has_password;
     res.json(user);
   } catch (err) {
     res.status(500).json({ error: 'Gabim serveri' });
   }
 });
 
-// DELETE /api/user/me — useri fshin vetë llogarinë e tij (kërkon fjalëkalimin)
+// DELETE /api/user/me — useri fshin vetë llogarinë e tij
+// (kërkon fjalëkalimin; llogaritë me Google/Apple pa fjalëkalim konfirmojnë vetëm me sesionin)
 router.delete('/me', auth, async (req, res) => {
   const { password } = req.body;
-  if (!password) return res.status(400).json({ error: 'Fjalëkalimi është i detyrueshëm' });
 
   try {
     const [[user]] = await db.query('SELECT password_hash FROM users WHERE id = ?', [req.user.id]);
     if (!user) return res.status(404).json({ error: 'Përdoruesi nuk u gjet' });
 
-    const match = await bcrypt.compare(password, user.password_hash);
-    if (!match) return res.status(401).json({ error: 'Fjalëkalimi është i gabuar' });
+    if (user.password_hash) {
+      if (!password) return res.status(400).json({ error: 'Fjalëkalimi është i detyrueshëm' });
+      const match = await bcrypt.compare(password, user.password_hash);
+      if (!match) return res.status(401).json({ error: 'Fjalëkalimi është i gabuar' });
+    }
 
     await db.query('DELETE FROM users WHERE id = ?', [req.user.id]);
     res.json({ success: true });
@@ -95,6 +99,8 @@ router.patch('/email', auth, async (req, res) => {
 
   try {
     const [[user]] = await db.query('SELECT * FROM users WHERE id = ?', [req.user.id]);
+    if (!user.password_hash)
+      return res.status(400).json({ error: 'Vendos fillimisht një fjalëkalim te "Ndrysho fjalëkalimin".' });
     const match = await bcrypt.compare(password, user.password_hash);
     if (!match) return res.status(401).json({ error: 'Fjalëkalimi është i gabuar' });
 
@@ -111,15 +117,20 @@ router.patch('/email', auth, async (req, res) => {
 // PATCH /api/user/password — ndrysho fjalëkalimin
 router.patch('/password', auth, async (req, res) => {
   const { current_password, new_password } = req.body;
-  if (!current_password || !new_password)
+  if (!new_password)
     return res.status(400).json({ error: 'Të gjitha fushat janë të detyrueshme' });
   if (new_password.length < 6)
     return res.status(400).json({ error: 'Fjalëkalimi i ri duhet të ketë të paktën 6 karaktere' });
 
   try {
     const [[user]] = await db.query('SELECT * FROM users WHERE id = ?', [req.user.id]);
-    const match = await bcrypt.compare(current_password, user.password_hash);
-    if (!match) return res.status(401).json({ error: 'Fjalëkalimi aktual është i gabuar' });
+    // Llogaritë me Google/Apple s'kanë fjalëkalim: e vendosin për herë të parë pa fjalëkalimin aktual.
+    if (user.password_hash) {
+      if (!current_password)
+        return res.status(400).json({ error: 'Të gjitha fushat janë të detyrueshme' });
+      const match = await bcrypt.compare(current_password, user.password_hash);
+      if (!match) return res.status(401).json({ error: 'Fjalëkalimi aktual është i gabuar' });
+    }
 
     const hash = await bcrypt.hash(new_password, 12);
     await db.query('UPDATE users SET password_hash = ? WHERE id = ?', [hash, req.user.id]);

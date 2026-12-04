@@ -32,10 +32,19 @@ export interface ApiUser {
   membership_type?: string
   avatar_url?: string
   created_at?: string
+  has_password?: boolean
 }
 
 export async function registerUser(full_name: string, email: string, password: string): Promise<{ token: string; user: ApiUser }> {
   return authedFetch('/api/auth/register', { method: 'POST', body: JSON.stringify({ full_name, email, password }) })
+}
+
+export async function loginWithGoogleToken(idToken: string): Promise<{ token: string; user: ApiUser }> {
+  return authedFetch('/api/auth/google', { method: 'POST', body: JSON.stringify({ idToken }) })
+}
+
+export async function loginWithAppleToken(idToken: string, full_name: string): Promise<{ token: string; user: ApiUser }> {
+  return authedFetch('/api/auth/apple', { method: 'POST', body: JSON.stringify({ idToken, full_name }) })
 }
 
 export async function loginUser(email: string, password: string): Promise<{ token: string; user: ApiUser }> {
@@ -66,7 +75,7 @@ export async function updatePassword(current_password: string, new_password: str
   await authedFetch('/api/user/password', { method: 'PATCH', body: JSON.stringify({ current_password, new_password }) })
 }
 
-export async function deleteAccount(password: string): Promise<void> {
+export async function deleteAccount(password?: string): Promise<void> {
   await authedFetch('/api/user/me', { method: 'DELETE', body: JSON.stringify({ password }) })
 }
 

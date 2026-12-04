@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { UserIcon, MailIcon, LockIcon, EyeIcon, EyeOffIcon, ChevronLeftIcon } from '../components/Icons'
 import { useAuth } from '../context/AuthContext'
+import SocialLoginButtons from '../components/SocialLoginButtons'
 
 export default function RegisterScreen() {
   const navigate = useNavigate()
@@ -104,6 +105,8 @@ export default function RegisterScreen() {
             </>
           ) : 'Krijo Llogari'}
         </button>
+
+        <SocialLoginButtons onError={setError} />
 
         <p style={{ textAlign: 'center', fontSize: 13, color: 'var(--text-muted)', marginBottom: 16, lineHeight: 1.6, marginTop: 20 }}>
           Duke krijuar llogari, pranon{' '}

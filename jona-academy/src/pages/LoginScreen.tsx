@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { MailIcon, LockIcon, EyeIcon, EyeOffIcon } from '../components/Icons'
 import { useAuth } from '../context/AuthContext'
+import SocialLoginButtons from '../components/SocialLoginButtons'
 
 export default function LoginScreen() {
   const navigate = useNavigate()
@@ -85,6 +86,8 @@ export default function LoginScreen() {
             </>
           ) : 'Hyr'}
         </button>
+
+        <SocialLoginButtons onError={setError} />
 
         <p style={{ textAlign: 'center', fontSize: 14, color: 'var(--text-secondary)' }}>
           Nuk ke llogari?{' '}

@@ -9,8 +9,9 @@ const stripe = process.env.STRIPE_SECRET_KEY ? Stripe(process.env.STRIPE_SECRET_
 // Faqja ku kthehet përdoruesi i aplikacionit mobil pas pagesës (skedar statik në cPanel)
 const PUBLIC_URL = (process.env.PUBLIC_URL || 'https://app.jonacademy.com').replace(/\/$/, '');
 const appOrigins = ['capacitor://localhost', 'https://localhost', 'http://localhost'];
-const webOrigins = (process.env.ALLOWED_ORIGINS || '')
-  .split(',').map(o => o.trim()).filter(o => /^https?:\/\//.test(o) && !appOrigins.includes(o));
+// Aplikacioni web shërbehet edhe nga vetë serveri (PUBLIC_URL), ndaj është gjithmonë origjinë web.
+const webOrigins = [PUBLIC_URL, ...(process.env.ALLOWED_ORIGINS || '').split(',')]
+  .map(o => o.trim()).filter(o => /^https?:\/\//.test(o) && !appOrigins.includes(o));
 
 function returnUrls(origin, itemPath) {
   // Web-i kthehet te aplikacioni web; aplikacioni mobil te një faqe statike ("mbyll dritaren")
